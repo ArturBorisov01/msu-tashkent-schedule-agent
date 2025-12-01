@@ -196,7 +196,7 @@ if __name__ == "__main__":
     
     # Test 2: Get schedule for a specific group
     today = datetime.date.today().strftime("%Y-%m-%d")
-    test_group = "Прикладная математика и информатика Магистратура 2"
+    test_group = "Прикладная математика и информатика Магистратура 2 курс"
     
     safe_print(f"=== Schedule for '{test_group}' ===")
     result = get_schedule_from_edupage(today, test_group)
