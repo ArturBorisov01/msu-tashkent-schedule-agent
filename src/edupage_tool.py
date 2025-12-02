@@ -2,24 +2,24 @@ import sys
 from playwright.sync_api import sync_playwright
 import datetime
 from difflib import get_close_matches
+from .config import EDUPAGE_URL, EDUPAGE_TIMEOUT
 
 def get_available_groups() -> list[str]:
     """
     Fetches the list of available student groups/classes from Edupage.
     Returns a list of group names.
     """
-    url = "https://msu2006.edupage.org/timetable/"
     
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True)
             page = browser.new_page()
             
-            page.goto(url)
+            page.goto(EDUPAGE_URL)
             
             # Wait for page to load
             try:
-                page.wait_for_selector(".tt-cell", timeout=15000)
+                page.wait_for_selector(".tt-cell", timeout=EDUPAGE_TIMEOUT)
             except:
                 pass  # Page might not have cells initially
             
@@ -63,7 +63,7 @@ def _fetch_raw_schedule_items(date_str: str, group_name: str = None) -> list[str
     except ValueError:
         raise ValueError("Invalid date format. Please use YYYY-MM-DD.")
 
-    url = "https://msu2006.edupage.org/timetable/"
+    url = EDUPAGE_URL
     
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
@@ -73,7 +73,7 @@ def _fetch_raw_schedule_items(date_str: str, group_name: str = None) -> list[str
         
         # Wait for initial load
         try:
-            page.wait_for_selector(".tt-cell", timeout=15000)
+            page.wait_for_selector(".tt-cell", timeout=EDUPAGE_TIMEOUT)
         except:
             pass
         
@@ -108,7 +108,7 @@ def _fetch_raw_schedule_items(date_str: str, group_name: str = None) -> list[str
         
         # Wait for timetable to load
         try:
-            page.wait_for_selector(".tt-cell", timeout=15000)
+            page.wait_for_selector(".tt-cell", timeout=EDUPAGE_TIMEOUT)
         except:
             browser.close()
             raise Exception("Timetable not found on the page (timeout).")

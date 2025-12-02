@@ -1,66 +1,13 @@
-import os
 import json
-import datetime
 from openai import OpenAI
-from edupage_tool import get_available_groups, get_schedule_from_edupage
+from .edupage_tool import get_available_groups, get_schedule_from_edupage
+from .config import get_api_key, get_system_prompt, TOOLS, OPENAI_MODEL
 
 # Initialize OpenAI client
-api_key = os.getenv("OPENAI_API_KEY")
-if not api_key:
-    raise ValueError("OPENAI_API_KEY environment variable not set")
-
-client = OpenAI(api_key=api_key)
-
-# Define tools for OpenAI
-tools = [
-    {
-        "type": "function",
-        "function": {
-            "name": "get_available_groups",
-            "description": "Get a list of all available student groups/classes from Edupage",
-            "parameters": {
-                "type": "object",
-                "properties": {},
-                "required": []
-            }
-        }
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "get_schedule_from_edupage",
-            "description": "Get the schedule for a specific date and student group from Edupage",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "date_str": {
-                        "type": "string",
-                        "description": "Date in YYYY-MM-DD format"
-                    },
-                    "group_name": {
-                        "type": "string",
-                        "description": "Name of the student group (optional, supports fuzzy matching)"
-                    }
-                },
-                "required": ["date_str"]
-            }
-        }
-    }
-]
-
-# System prompt with current date
-current_date = datetime.datetime.now().strftime("%Y-%m-%d")
-system_prompt = f"""Ты помощник для студентов МГУ в Ташкенте. Текущая дата: {current_date}.
-
-Твоя задача - помогать студентам узнавать расписание занятий.
-
-Правила:
-1. Если пользователь не указал группу, спроси его или предложи посмотреть список доступных групп с помощью get_available_groups.
-2. Если пользователь спрашивает расписание, используй get_schedule_from_edupage.
-3. Если инструмент вернул ошибку о том, что группа не найдена, вызови get_available_groups, чтобы показать пользователю правильные названия групп.
-4. Если пользователь не указал дату, используй текущую дату ({current_date}).
-5. Отвечай на русском языке, будь вежливым и полезным.
-"""
+client = OpenAI(
+    base_url="http://localhost:11434/v1",
+    api_key="ollama"
+)
 
 def execute_function(function_name: str, arguments: dict) -> str:
     """Execute the requested function and return the result"""
@@ -88,7 +35,7 @@ def main():
     print("Введите 'exit' для выхода.\n")
     
     # Initialize conversation history
-    messages = [{"role": "system", "content": system_prompt}]
+    messages = [{"role": "system", "content": get_system_prompt()}]
     
     while True:
         # Get user input
@@ -107,10 +54,11 @@ def main():
         try:
             # Call OpenAI API
             response = client.chat.completions.create(
-                model="gpt-4-turbo-preview",
+                model=OPENAI_MODEL,
                 messages=messages,
-                tools=tools,
-                tool_choice="auto"
+                tools=TOOLS,
+                tool_choice="auto",
+                temperature=0  # <--- ДОБАВИТЬ ЭТУ СТРОКУ
             )
             
             assistant_message = response.choices[0].message
@@ -140,8 +88,9 @@ def main():
                 
                 # Get final response from the model
                 second_response = client.chat.completions.create(
-                    model="gpt-4-turbo-preview",
-                    messages=messages
+                    model=OPENAI_MODEL,
+                    messages=messages,
+                    temperature=0  # <--- ДОБАВИТЬ ЭТУ СТРОКУ
                 )
                 
                 final_message = second_response.choices[0].message
