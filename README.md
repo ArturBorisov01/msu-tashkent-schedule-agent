@@ -1,6 +1,6 @@
 # Edupage Schedule AI Agent
 
-AI-агент для получения расписания МГУ в Ташкенте через Edupage с использованием OpenAI GPT-5.
+AI-агент для получения расписания МГУ в Ташкенте через Edupage с использованием локальной модели Qwen 2.5 (через Ollama).
 
 ## Структура проекта
 
@@ -37,17 +37,15 @@ pip install -r requirements.txt
 python -m playwright install chromium
 ```
 
+3. Установите и запустите [Ollama](https://ollama.com/)
+4. Скачайте необходимую модель:
+```bash
+ollama pull qwen2.5:1.5b
+```
+
 ## Настройка
 
-Установите переменную окружения с вашим OpenAI API ключом:
-
-```bash
-# Windows (PowerShell)
-$env:OPENAI_API_KEY="your-api-key-here"
-
-# Linux/Mac
-export OPENAI_API_KEY="your-api-key-here"
-```
+Убедитесь, что Ollama запущена на порту 11434 (по умолчанию). Приложение настроено на использование локального сервера.
 
 ## Использование
 
@@ -112,8 +110,8 @@ print(schedule)
 
 ## Технические детали
 
-- **OpenAI Model**: gpt-5
-- **Tool Calling**: Использует OpenAI Function Calling API
+- **LLM Model**: Qwen 2.5 (1.5B) через Ollama
+- **Tool Calling**: Использует OpenAI-compatible API локального сервера
 - **Fuzzy Matching**: Автоматический поиск похожих названий групп
 - **Web Scraping**: Playwright для динамического контента
 
